@@ -1,0 +1,1707 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SOBRAO Málaga · Si sobra, se salva</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Nunito:wght@800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --sobrao-forest-deep: #084937;
+      --sobrao-forest: #0A5C46;
+      --sobrao-lime: #8BC34A;
+      --sobrao-lime-bright: #84BD38;
+      --sobrao-cream: #F7F9F7;
+      --sobrao-mint: #E9F5EE;
+      --coral-urgent: #FF6B4A;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #062C22;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      color: #1E293B;
+    }
+
+    /* Marco tipo Smartphone en escritorio, pantalla completa en móvil */
+    .phone-shell {
+      width: 100%;
+      max-width: 425px;
+      height: 100vh;
+      max-height: 890px;
+      background-color: var(--sobrao-cream);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 25px 65px -12px rgba(0, 0, 0, 0.72);
+    }
+
+    @media (min-width: 480px) {
+      .phone-shell {
+        height: 92vh;
+        border-radius: 42px;
+        border: 11px solid #041D16;
+      }
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0.4; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes pulsePin {
+      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(10, 92, 70, 0.55); }
+      70% { transform: scale(1.06); box-shadow: 0 0 0 11px rgba(10, 92, 70, 0); }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(10, 92, 70, 0); }
+    }
+    @keyframes splashFadeOut {
+      0% { opacity: 1; visibility: visible; }
+      80% { opacity: 1; visibility: visible; }
+      100% { opacity: 0; visibility: hidden; pointer-events: none; }
+    }
+
+    .animate-slide-up {
+      animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.22s ease-out forwards;
+    }
+    .pulse-pin {
+      animation: pulsePin 2s infinite;
+    }
+    .splash-screen {
+      animation: splashFadeOut 1.45s ease-in-out forwards;
+    }
+
+    /* Estilo del selector desplegable de IES */
+    select.ies-select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%230A5C46' stroke-width='2.8'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.75rem center;
+      background-size: 1rem;
+    }
+
+    /* Slider "Desliza en el mostrador" */
+    .swipe-track {
+      position: relative;
+      background: #E2EAE5;
+      border-radius: 9999px;
+      height: 54px;
+      user-select: none;
+      overflow: hidden;
+    }
+    .swipe-fill {
+      position: absolute;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      background: linear-gradient(90deg, #0A5C46, #8BC34A);
+      border-radius: 9999px;
+      width: 54px;
+      pointer-events: none;
+    }
+    .swipe-thumb {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 48px;
+      height: 48px;
+      background: #FFFFFF;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.18);
+      cursor: grab;
+      z-index: 10;
+      touch-action: none;
+    }
+    .swipe-thumb:active {
+      cursor: grabbing;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Contenedor Principal Estilo Smartphone -->
+  <div class="phone-shell" id="app">
+
+    <!-- PANTALLA SPLASH DE BIENVENIDA SOBRAO -->
+    <div id="splash-overlay" class="splash-screen absolute inset-0 z-50 bg-[#084937] flex flex-col items-center justify-center px-6">
+      <div class="bg-[#F7F9F7] rounded-3xl px-6 py-5 shadow-2xl w-full max-w-[330px] border-2 border-[#8BC34A]/40">
+        <!-- Logotipo SVG Oficial SOBRAO -->
+        <svg viewBox="0 0 380 112" class="w-full h-auto" aria-label="SOBRAO - Si sobra, se salva">
+          <!-- Isotipo Circular con dos hojas (verde bosque + verde lima dentada) -->
+          <g transform="translate(8, 8)">
+            <circle cx="48" cy="48" r="42" fill="none" stroke="#0A5C46" stroke-width="5.5" />
+            <!-- Hoja dentada trasera en verde lima -->
+            <path d="M22,52 C19,38 25,25 35,21 L38,16 L43,20 L49,15 L53,20 L60,17 L61,23 C45,27 32,38 22,52 Z" fill="#8BC34A" />
+            <!-- Curva inferior lima dentro del círculo -->
+            <path d="M36,79 C50,82 65,75 73,63 C63,70 50,74 36,79 Z" fill="#8BC34A" />
+            <!-- Hoja principal en verde bosque oscuro -->
+            <path d="M20,68 C24,42 46,24 75,23 C73,53 53,73 25,73 C23,73 21,71 20,68 Z" fill="#0A5C46" />
+            <!-- Nervadura central blanca/crema -->
+            <path d="M18,74 C33,57 49,43 69,30" fill="none" stroke="#F7F9F7" stroke-width="3.6" stroke-linecap="round" />
+            <path d="M36,56 L33,44 M46,48 L56,50 M54,41 L51,32" fill="none" stroke="#F7F9F7" stroke-width="2.4" stroke-linecap="round" />
+          </g>
+
+          <!-- Texto SOBRAO -->
+          <g transform="translate(112, 66)" font-family="'Nunito', 'Inter', sans-serif" font-weight="900" font-size="52" letter-spacing="1.5">
+            <text x="0" y="0" fill="#0A5C46">S</text>
+            <text x="34" y="0" fill="#8BC34A">O</text>
+            <text x="77" y="0" fill="#0A5C46">B</text>
+            <text x="114" y="0" fill="#0A5C46">R</text>
+            <text x="151" y="0" fill="#8BC34A">A</text>
+            <!-- Detalle hoja verde bosque en la barra de la A -->
+            <path d="M161,-14 C168,-20 177,-19 181,-14 C175,-10 167,-10 161,-14 Z" fill="#0A5C46" />
+            <text x="191" y="0" fill="#8BC34A">O</text>
+          </g>
+
+          <!-- Eslogan: Si sobra, se salva -->
+          <text x="234" y="94" text-anchor="middle" font-family="'Inter', sans-serif" font-weight="700" font-size="16.5" fill="#0A5C46" letter-spacing="0.2">
+            Si sobra, se salva
+          </text>
+        </svg>
+      </div>
+      <div class="mt-5 flex items-center gap-2 text-[#8BC34A] text-xs font-bold tracking-wide">
+        <span class="w-2 h-2 rounded-full bg-[#8BC34A] animate-ping"></span>
+        <span>Red de Cafeterías IES · Málaga</span>
+      </div>
+    </div>
+
+    <!-- Barra de Estado Superior -->
+    <div class="bg-[#084937] text-white px-6 pt-2.5 pb-1 flex justify-between items-center text-[11px] font-semibold shrink-0 select-none">
+      <span id="clock-display">11:50</span>
+      <div class="hidden sm:block w-24 h-4 bg-slate-950 rounded-full mx-auto"></div>
+      <div class="flex items-center gap-1.5">
+        <span class="text-[#8BC34A] font-bold">Málaga · 5G</span>
+        <div class="w-5 h-2.5 border border-white rounded-xs p-0.5 flex items-center">
+          <div class="bg-[#8BC34A] h-full w-4/5"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Contenedor de Notificaciones Toast -->
+    <div id="toast-container" class="absolute top-14 left-4 right-4 z-50 pointer-events-none flex flex-col gap-2"></div>
+
+    <!-- CABECERA OFICIAL SOBRAO CON TARJETA PASTILLA LOGO Y DESPLEGABLE DE IES -->
+    <header class="bg-[#084937] text-white px-4 pt-1.5 pb-4 rounded-b-3xl shadow-md shrink-0 z-20">
+      <div class="flex items-center justify-between gap-2.5 mb-2.5">
+        <!-- Contenedor pastilla redondeada blanca/crema suave (#F7F9F7) con Logotipo SVG fiel -->
+        <div class="bg-[#F7F9F7] rounded-2xl px-3 py-1.5 shadow-sm flex-1 border border-[#8BC34A]/30">
+          <svg viewBox="0 0 380 106" class="h-11 w-auto" aria-label="SOBRAO - Si sobra, se salva">
+            <!-- Isotipo Circular con dos hojas -->
+            <g transform="translate(4, 5)">
+              <circle cx="48" cy="48" r="42" fill="none" stroke="#0A5C46" stroke-width="5.8" />
+              <!-- Hoja dentada trasera en verde lima -->
+              <path d="M22,52 C19,38 25,25 35,21 L38,16 L43,20 L49,15 L53,20 L60,17 L61,23 C45,27 32,38 22,52 Z" fill="#8BC34A" />
+              <!-- Curva inferior lima -->
+              <path d="M36,79 C50,82 65,75 73,63 C63,70 50,74 36,79 Z" fill="#8BC34A" />
+              <!-- Hoja principal verde bosque oscuro -->
+              <path d="M20,68 C24,42 46,24 75,23 C73,53 53,73 25,73 C23,73 21,71 20,68 Z" fill="#0A5C46" />
+              <!-- Nervadura central blanca/crema -->
+              <path d="M18,74 C33,57 49,43 69,30" fill="none" stroke="#F7F9F7" stroke-width="3.6" stroke-linecap="round" />
+              <path d="M36,56 L33,44 M46,48 L56,50 M54,41 L51,32" fill="none" stroke="#F7F9F7" stroke-width="2.4" stroke-linecap="round" />
+            </g>
+
+            <!-- Tipografía SOBRAO -->
+            <g transform="translate(108, 63)" font-family="'Nunito', 'Inter', sans-serif" font-weight="900" font-size="52" letter-spacing="1.5">
+              <text x="0" y="0" fill="#0A5C46">S</text>
+              <text x="34" y="0" fill="#8BC34A">O</text>
+              <text x="77" y="0" fill="#0A5C46">B</text>
+              <text x="114" y="0" fill="#0A5C46">R</text>
+              <text x="151" y="0" fill="#8BC34A">A</text>
+              <!-- Detalle hoja en la barra de la A -->
+              <path d="M161,-14 C168,-20 177,-19 181,-14 C175,-10 167,-10 161,-14 Z" fill="#0A5C46" />
+              <text x="191" y="0" fill="#8BC34A">O</text>
+            </g>
+
+            <!-- Eslogan debajo de SOBRAO -->
+            <text x="230" y="91" text-anchor="middle" font-family="'Inter', sans-serif" font-weight="700" font-size="16.5" fill="#0A5C46" letter-spacing="0.2">
+              Si sobra, se salva
+            </text>
+          </svg>
+        </div>
+
+        <!-- Indicador rápido de ahorro del alumno -->
+        <div class="bg-[#0A5C46] px-3 py-2 rounded-2xl border border-[#8BC34A]/40 text-right shrink-0 shadow-xs">
+          <span class="text-[9px] text-[#E9F5EE] uppercase font-bold tracking-wider block leading-none mb-1">Ahorrado</span>
+          <span id="header-saved-amount" class="text-sm font-extrabold text-[#8BC34A] leading-none">18,40 €</span>
+        </div>
+      </div>
+
+      <!-- DESPLEGABLE DE INSTITUTOS DE MÁLAGA (INCLUYE IES SANTA BÁRBARA) -->
+      <div class="relative">
+        <label for="ies-selector" class="sr-only">Selecciona tu Instituto de Málaga</label>
+        <select
+          id="ies-selector"
+          onchange="handleIesChange(this.value)"
+          class="ies-select w-full bg-[#F7F9F7] text-[#084937] font-extrabold text-xs rounded-2xl pl-3.5 pr-9 py-2.5 shadow-sm border-2 border-[#8BC34A]/60 focus:border-[#8BC34A] focus:outline-none cursor-pointer truncate">
+          <!-- Opciones inyectadas dinámicamente -->
+        </select>
+      </div>
+    </header>
+
+    <!-- ÁREA DE CONTENIDO DINÁMICO (4 VISTAS) -->
+    <main id="main-content" class="flex-1 overflow-y-auto no-scrollbar pb-24">
+      <!-- Renderizado dinámico por JS -->
+    </main>
+
+    <!-- MODAL DE DETALLE DEL PACK -->
+    <div id="detail-modal" class="hidden absolute inset-0 z-40 bg-black/55 backdrop-blur-xs flex flex-col justify-end">
+      <div id="detail-modal-content" class="bg-[#F7F9F7] rounded-t-3xl max-h-[90%] overflow-y-auto no-scrollbar animate-slide-up shadow-2xl">
+      </div>
+    </div>
+
+    <!-- MODAL DE CONFIRMACIÓN Y PAGO ESTUDIANTE / BIZUM -->
+    <div id="payment-modal" class="hidden absolute inset-0 z-50 bg-black/60 backdrop-blur-xs flex flex-col justify-end">
+      <div id="payment-modal-content" class="bg-[#F7F9F7] rounded-t-3xl p-6 animate-slide-up shadow-2xl">
+      </div>
+    </div>
+
+    <!-- BARRA DE NAVEGACIÓN INFERIOR (4 PESTAÑAS CON PALETA SOBRAO) -->
+    <nav class="absolute bottom-0 left-0 right-0 bg-white border-t border-slate-200/90 px-2 py-2 flex justify-around items-center z-30 shadow-[0_-4px_20px_rgba(8,73,55,0.08)]">
+      <button onclick="switchTab('explore')" id="nav-explore" class="nav-btn flex flex-col items-center justify-center w-1/4 py-1 rounded-2xl transition-colors text-[#0A5C46]">
+        <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/>
+        </svg>
+        <span class="text-[11px] font-extrabold">Explorar</span>
+        <span class="nav-dot w-1.5 h-1.5 rounded-full bg-[#8BC34A] mt-0.5"></span>
+      </button>
+
+      <button onclick="switchTab('map')" id="nav-map" class="nav-btn flex flex-col items-center justify-center w-1/4 py-1 rounded-2xl transition-colors text-slate-400">
+        <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>
+        </svg>
+        <span class="text-[11px] font-semibold">Mapa Málaga</span>
+        <span class="nav-dot hidden w-1.5 h-1.5 rounded-full bg-[#8BC34A] mt-0.5"></span>
+      </button>
+
+      <button onclick="switchTab('orders')" id="nav-orders" class="nav-btn relative flex flex-col items-center justify-center w-1/4 py-1 rounded-2xl transition-colors text-slate-400">
+        <span id="orders-badge" class="hidden absolute top-0.5 right-4 bg-[#8BC34A] text-[#084937] text-[10px] font-black w-4 h-4 rounded-full flex items-center justify-center shadow-xs">0</span>
+        <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+        </svg>
+        <span class="text-[11px] font-semibold">Mis Packs</span>
+        <span class="nav-dot hidden w-1.5 h-1.5 rounded-full bg-[#8BC34A] mt-0.5"></span>
+      </button>
+
+      <button onclick="switchTab('store')" id="nav-store" class="nav-btn flex flex-col items-center justify-center w-1/4 py-1 rounded-2xl transition-colors text-slate-400">
+        <svg class="w-6 h-6 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+        </svg>
+        <span class="text-[11px] font-semibold">Cantina</span>
+        <span class="nav-dot hidden w-1.5 h-1.5 rounded-full bg-[#8BC34A] mt-0.5"></span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    // ==========================================
+    // DATOS REALES DE IES DE MÁLAGA Y SUS CANTINAS
+    // ==========================================
+    const IES_LIST = [
+      {
+        id: 'all',
+        name: 'Todos los IES de Málaga (8 centros)',
+        shortName: 'Todos los IES',
+        zone: 'Málaga Capital',
+        address: 'Toda la ciudad de Málaga',
+        canteenLocation: 'Selecciona tu centro para ver ubicación de cantina'
+      },
+      {
+        id: 'santabarbara',
+        name: 'IES Santa Bárbara (Carretera de Cádiz)',
+        shortName: 'IES Santa Bárbara',
+        zone: 'Carretera de Cádiz / Av. Europa',
+        address: 'Calle Santa Bárbara, 29, 29004 Málaga',
+        canteenLocation: 'Patio Principal · Cafetería junto a Pistas',
+        coords: { x: 24, y: 66 }
+      },
+      {
+        id: 'rosaleda',
+        name: 'IES La Rosaleda (Martiricos)',
+        shortName: 'IES La Rosaleda',
+        zone: 'Martiricos / La Rosaleda',
+        address: 'Av. de Luis Buñuel, 8, 29011 Málaga',
+        canteenLocation: 'Planta Baja · Patio Central junto a Talleres',
+        coords: { x: 48, y: 34 }
+      },
+      {
+        id: 'politecnico',
+        name: 'IES Politécnico Jesús Marín (Carranque)',
+        shortName: 'IES Politécnico Jesús Marín',
+        zone: 'Carranque / Cruz de Humilladero',
+        address: 'Calle Politécnico, 1, 29007 Málaga',
+        canteenLocation: 'Edificio Principal · Acceso Patio Sur',
+        coords: { x: 35, y: 55 }
+      },
+      {
+        id: 'campanillas',
+        name: 'IES Campanillas (Campanillas / PTA)',
+        shortName: 'IES Campanillas',
+        zone: 'Campanillas / PTA',
+        address: 'Calle Jacob, 43, 29590 Campanillas, Málaga',
+        canteenLocation: 'Módulo B · Cafetería junto a Pistas Deportivas',
+        coords: { x: 14, y: 38 }
+      },
+      {
+        id: 'victoria',
+        name: 'IES Ntra. Sra. de la Victoria (Martiricos)',
+        shortName: 'IES Ntra. Sra. de la Victoria',
+        zone: 'Martiricos / Centro Norte',
+        address: 'Paseo de Martiricos, s/n, 29009 Málaga',
+        canteenLocation: 'Pabellón Antiguo · Planta Baja Patio',
+        coords: { x: 53, y: 42 }
+      },
+      {
+        id: 'portada',
+        name: 'IES Portada Alta (Portada Alta / Teatinos)',
+        shortName: 'IES Portada Alta',
+        zone: 'Portada Alta / Teatinos',
+        address: 'Calle Archidona, 20, 29007 Málaga',
+        canteenLocation: 'Patio Interior · Junto a Conserjería',
+        coords: { x: 26, y: 48 }
+      },
+      {
+        id: 'elpalo',
+        name: 'IES El Palo (El Palo)',
+        shortName: 'IES El Palo',
+        zone: 'Málaga Este / El Palo',
+        address: 'Camino Viejo de Vélez, 16, 29018 Málaga',
+        canteenLocation: 'Terraza Cafetería · Patio Principal',
+        coords: { x: 84, y: 52 }
+      },
+      {
+        id: 'canovas',
+        name: 'IES Cánovas del Castillo (El Ejido)',
+        shortName: 'IES Cánovas del Castillo',
+        zone: 'El Ejido / Centro',
+        address: 'Calle Coín, 2, 29013 Málaga',
+        canteenLocation: 'Planta Baja · Junto a Salón de Actos',
+        coords: { x: 58, y: 47 }
+      }
+    ];
+
+    // ==========================================
+    // ESTADO DE LA APLICACIÓN (100% EN MEMORIA)
+    // ==========================================
+    const state = {
+      activeTab: 'explore',
+      selectedIesId: 'all',
+      selectedCategory: 'Todo',
+      searchQuery: '',
+      selectedMapIesId: 'santabarbara',
+      paymentMethod: 'Bizum Estudiante',
+      userStats: {
+        moneySaved: 18.40,
+        foodSavedKg: 4.2,
+        co2SavedKg: 10.5,
+        packsRescued: 4
+      },
+      packs: [
+        {
+          id: 109,
+          iesId: 'santabarbara',
+          canteenName: 'Cantina IES Santa Bárbara',
+          packTitle: 'Pack Recreo Mixto · Pitufos y Napolitanas',
+          category: 'Pitufos y Bocatas',
+          pickupWindow: 'Hoy · 11:45 - 12:15 (Tras Recreo)',
+          originalPrice: 6.50,
+          price: 2.60,
+          stock: 3,
+          foodKg: 0.85,
+          gradient: 'from-[#084937] via-[#0A5C46] to-[#3B7A3E]',
+          emoji: '🥐',
+          description: 'Combinado típico del recreo en Santa Bárbara: 1 pitufo mixto o de tortilla francesa, 1 napolitana de chocolate recién horneada y 1 batido o zumo.',
+          tags: ['Recién hecho', 'Top Recreo'],
+          allergens: 'Gluten, huevo, lácteos, soja.'
+        },
+        {
+          id: 101,
+          iesId: 'rosaleda',
+          canteenName: 'Cantina IES La Rosaleda',
+          packTitle: 'Pack Bocatas del Recreo (Molletes y Pitufos)',
+          category: 'Pitufos y Bocatas',
+          pickupWindow: 'Hoy · 11:45 - 12:15 (Tras Recreo)',
+          originalPrice: 7.50,
+          price: 2.99,
+          stock: 3,
+          foodKg: 0.9,
+          gradient: 'from-[#0A5C46] via-[#137356] to-[#558B2F]',
+          emoji: '🥖',
+          description: 'Selección de 2 bocadillos o pitufos malagueños recién hechos que han sobrado del primer recreo: tortilla de patatas casera, lomo con queso o pechuga con alioli.',
+          tags: ['Recién hechos', 'Súper precio'],
+          allergens: 'Gluten, huevo (en tortilla), lácteos.'
+        },
+        {
+          id: 102,
+          iesId: 'rosaleda',
+          canteenName: 'Cantina IES La Rosaleda',
+          packTitle: 'Pack Menú Mediodía / Bachillerato',
+          category: 'Menú Mediodía',
+          pickupWindow: 'Hoy · 14:30 - 15:15 (Salida Clases)',
+          originalPrice: 8.50,
+          price: 3.50,
+          stock: 2,
+          foodKg: 1.2,
+          gradient: 'from-[#084937] via-[#0E6B50] to-[#2E7D32]',
+          emoji: '🍝',
+          description: 'Tupper completo del menú escolar del día (macarrones a la boloñesa, arroz a la cubana o filete de pollo con patatas) acompañado de pitufo de pan y pieza de fruta.',
+          tags: ['Comida completa', 'Ideal 6ª hora'],
+          allergens: 'Gluten, huevo, lácteos (según menú del día).'
+        },
+        {
+          id: 103,
+          iesId: 'politecnico',
+          canteenName: 'Cafetería IES Politécnico Jesús Marín',
+          packTitle: 'Pack Bollería Recreo · Palmeras y Zumos',
+          category: 'Bollería Recreo',
+          pickupWindow: 'Hoy · 11:45 - 12:15 (Tras Recreo)',
+          originalPrice: 6.50,
+          price: 2.50,
+          stock: 4,
+          foodKg: 0.7,
+          gradient: 'from-[#1B5E20] via-[#388E3C] to-[#689F38]',
+          emoji: '🍩',
+          description: 'Surtido dulce de media mañana: 1 palmera gigante de chocolate o yema, 1 napolitana o donut y 2 bricks de zumo de melocotón/piña.',
+          tags: ['Vegetariano', 'Para compartir'],
+          allergens: 'Gluten, soja, leche, huevo, trazas de frutos secos.'
+        },
+        {
+          id: 104,
+          iesId: 'campanillas',
+          canteenName: 'Cantina IES Campanillas (PTA)',
+          packTitle: 'Pack Salado · Empanadillas y Pizza Horno',
+          category: 'Pitufos y Bocatas',
+          pickupWindow: 'Hoy · 11:45 - 12:15 (Tras Recreo)',
+          originalPrice: 6.00,
+          price: 2.50,
+          stock: 2,
+          foodKg: 0.8,
+          gradient: 'from-[#0A5C46] via-[#2E7D32] to-[#7CB342]',
+          emoji: '🍕',
+          description: 'Combinado salado horneado esta mañana: 2 porciones de pizza casera de jamón y queso, 2 empanadillas de atún o carne y bolsa de saladitos.',
+          tags: ['Caliente', 'Muy demandado'],
+          allergens: 'Gluten, pescado (atún), lácteos, huevo.'
+        },
+        {
+          id: 105,
+          iesId: 'victoria',
+          canteenName: 'Cantina IES Ntra. Sra. de la Victoria',
+          packTitle: 'Pack Batidos, Zumos y Snacks Salados',
+          category: 'Bebidas y Snacks',
+          pickupWindow: 'Hoy · 14:30 - 15:00 (Salida Clases)',
+          originalPrice: 5.00,
+          price: 2.00,
+          stock: 1,
+          foodKg: 0.6,
+          gradient: 'from-[#084937] via-[#1B5E20] to-[#558B2F]',
+          emoji: '🧃',
+          description: 'Ideal para llevar a casa tras las clases: 2 batidos de chocolate o fresa, 1 zumo natural, bolsa de picos/rosquillas y pieza de fruta fresca.',
+          tags: ['¡Última unidad!', 'Económico'],
+          allergens: 'Gluten, lácteos.'
+        },
+        {
+          id: 106,
+          iesId: 'portada',
+          canteenName: 'Cafetería IES Portada Alta',
+          packTitle: 'Pack Serranito y Refresco del Recreo',
+          category: 'Pitufos y Bocatas',
+          pickupWindow: 'Hoy · 11:50 - 12:15 (Tras Recreo)',
+          originalPrice: 7.00,
+          price: 2.80,
+          stock: 3,
+          foodKg: 0.9,
+          gradient: 'from-[#0A5C46] via-[#00695C] to-[#558B2F]',
+          emoji: '🥖',
+          description: 'Mollete de serranito malagueño (filete de lomo, jamón serrano y pimiento verde frito) + botella de agua o refresco sobrante del turno de mañana.',
+          tags: ['Especialidad Málaga', 'Recién hecho'],
+          allergens: 'Gluten.'
+        },
+        {
+          id: 107,
+          iesId: 'elpalo',
+          canteenName: 'Cantina IES El Palo',
+          packTitle: 'Pack Mediodía · Croquetas y Tortilla Casera',
+          category: 'Menú Mediodía',
+          pickupWindow: 'Hoy · 14:30 - 15:10 (Salida Clases)',
+          originalPrice: 6.50,
+          price: 2.50,
+          stock: 2,
+          foodKg: 0.8,
+          gradient: 'from-[#084937] via-[#0A5C46] to-[#689F38]',
+          emoji: '🥟',
+          description: 'Ración de 6 croquetas caseras de puchero, 1 empanadilla de pollo al curry y 1 porción de tortilla española con picos de pan.',
+          tags: ['Casero', 'Salida clases'],
+          allergens: 'Gluten, leche, huevo.'
+        },
+        {
+          id: 108,
+          iesId: 'canovas',
+          canteenName: 'Cafetería IES Cánovas del Castillo',
+          packTitle: 'Pack Bollería Recreo · Palmeras de Cacao',
+          category: 'Bollería Recreo',
+          pickupWindow: 'Hoy · 11:45 - 12:15 (Tras Recreo)',
+          originalPrice: 5.50,
+          price: 2.20,
+          stock: 0,
+          foodKg: 0.6,
+          gradient: 'from-slate-700 via-slate-600 to-slate-800',
+          emoji: '🥐',
+          description: 'Bandeja dulce del obrador del instituto con palmeras de chocolate negro, caracolas de crema y magdalenas caseras.',
+          tags: ['Agotado hoy'],
+          allergens: 'Gluten, leche, huevo, soja.'
+        }
+      ],
+      orders: [
+        {
+          id: 'SBR-482',
+          packId: 109,
+          iesId: 'santabarbara',
+          iesName: 'IES Santa Bárbara',
+          canteenName: 'Cantina IES Santa Bárbara',
+          packTitle: 'Pack Recreo Mixto · Pitufos y Napolitanas',
+          emoji: '🥐',
+          quantity: 1,
+          totalPaid: 2.60,
+          originalValue: 6.50,
+          foodKg: 0.85,
+          co2Kg: 2.1,
+          pickupWindow: 'Hoy · 11:45 - 12:15',
+          canteenLocation: 'Patio Principal · Cafetería junto a Pistas',
+          status: 'active' // 'active' | 'collected'
+        }
+      ]
+    };
+
+    // ==========================================
+    // UTILIDADES Y HELPERS
+    // ==========================================
+    function formatCurrency(val) {
+      return val.toFixed(2).replace('.', ',') + ' €';
+    }
+
+    function getIesById(id) {
+      return IES_LIST.find(i => i.id === id) || IES_LIST[0];
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bgClass = type === 'success'
+        ? 'bg-[#084937] text-white border border-[#8BC34A]/60'
+        : 'bg-[#FF6B4A] text-white';
+
+      toast.className = `${bgClass} px-4 py-3 rounded-2xl shadow-xl text-xs font-semibold flex items-center gap-2.5 animate-fade-in`;
+      toast.innerHTML = `
+        <span class="text-base">${type === 'success' ? '🌿' : '⚠️'}</span>
+        <span>${message}</span>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-8px)';
+        toast.style.transition = 'all 0.25s ease';
+        setTimeout(() => toast.remove(), 250);
+      }, 2800);
+    }
+
+    function populateIesSelector() {
+      const select = document.getElementById('ies-selector');
+      select.innerHTML = IES_LIST.map(ies => `
+        <option value="${ies.id}" ${ies.id === state.selectedIesId ? 'selected' : ''}>
+          ${ies.id === 'all' ? '📍 ' + ies.name : '🏫 ' + ies.name}
+        </option>
+      `).join('');
+    }
+
+    function handleIesChange(newIesId) {
+      state.selectedIesId = newIesId;
+      if (newIesId !== 'all') {
+        state.selectedMapIesId = newIesId;
+      }
+      const iesObj = getIesById(newIesId);
+      showToast(`Centro seleccionado: ${iesObj.shortName}`);
+      renderCurrentTab();
+    }
+
+    function updateOrdersBadge() {
+      const activeCount = state.orders.filter(o => o.status === 'active').length;
+      const badge = document.getElementById('orders-badge');
+      if (activeCount > 0) {
+        badge.textContent = activeCount;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+      const headerSaved = document.getElementById('header-saved-amount');
+      if (headerSaved) {
+        headerSaved.textContent = formatCurrency(state.userStats.moneySaved);
+      }
+    }
+
+    // ==========================================
+    // CONTROL DE NAVEGACIÓN INFERIOR
+    // ==========================================
+    function switchTab(tab) {
+      state.activeTab = tab;
+      ['explore', 'map', 'orders', 'store'].forEach(t => {
+        const btn = document.getElementById(`nav-${t}`);
+        const dot = btn.querySelector('.nav-dot');
+        if (t === tab) {
+          btn.classList.remove('text-slate-400');
+          btn.classList.add('text-[#0A5C46]');
+          if (dot) dot.classList.remove('hidden');
+        } else {
+          btn.classList.add('text-slate-400');
+          btn.classList.remove('text-[#0A5C46]');
+          if (dot) dot.classList.add('hidden');
+        }
+      });
+      renderCurrentTab();
+    }
+
+    function renderCurrentTab() {
+      const main = document.getElementById('main-content');
+      main.scrollTop = 0;
+
+      if (state.activeTab === 'explore') {
+        main.innerHTML = renderExploreView();
+      } else if (state.activeTab === 'map') {
+        main.innerHTML = renderMapView();
+      } else if (state.activeTab === 'orders') {
+        main.innerHTML = renderOrdersView();
+        initSwipeSliders();
+      } else if (state.activeTab === 'store') {
+        main.innerHTML = renderCantinaAdminView();
+      }
+      updateOrdersBadge();
+    }
+
+    // ==========================================
+    // PESTAÑA 1: EXPLORAR PACKS DE CANTINAS IES
+    // ==========================================
+    function renderExploreView() {
+      const categories = [
+        'Todo',
+        'Pitufos y Bocatas',
+        'Bollería Recreo',
+        'Menú Mediodía',
+        'Bebidas y Snacks'
+      ];
+
+      const currentIes = getIesById(state.selectedIesId);
+
+      // Filtrado por IES + Categoría + Búsqueda
+      const filteredPacks = state.packs.filter(pack => {
+        const matchesIes = state.selectedIesId === 'all' || pack.iesId === state.selectedIesId;
+        const matchesCat = state.selectedCategory === 'Todo' || pack.category === state.selectedCategory;
+        const q = state.searchQuery.toLowerCase().trim();
+        const iesObj = getIesById(pack.iesId);
+        const matchesSearch = !q ||
+          pack.packTitle.toLowerCase().includes(q) ||
+          pack.description.toLowerCase().includes(q) ||
+          pack.canteenName.toLowerCase().includes(q) ||
+          iesObj.shortName.toLowerCase().includes(q);
+        return matchesIes && matchesCat && matchesSearch;
+      });
+
+      const availableCount = filteredPacks.filter(p => p.stock > 0).length;
+
+      return `
+        <!-- Buscador de productos típicos de recreo -->
+        <div class="px-5 pt-4 pb-2">
+          <div class="relative">
+            <input
+              type="text"
+              value="${state.searchQuery}"
+              oninput="handleSearch(this.value)"
+              placeholder="Buscar pitufo, tortilla, palmera, menú..."
+              class="w-full bg-white text-slate-800 placeholder-slate-400 text-xs rounded-2xl pl-9 pr-8 py-3 border border-slate-200/90 focus:outline-none focus:border-[#0A5C46] shadow-xs font-medium"
+            />
+            <svg class="w-4 h-4 text-[#0A5C46] absolute left-3 top-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/>
+            </svg>
+            ${state.searchQuery ? `<button onclick="handleSearch('')" class="absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-700 text-xs font-bold px-1.5 py-0.5">✕</button>` : ''}
+          </div>
+        </div>
+
+        <!-- Filtros rápidos por categoría -->
+        <div class="px-5 py-2 flex gap-2 overflow-x-auto no-scrollbar">
+          ${categories.map(cat => {
+            const active = state.selectedCategory === cat;
+            return `
+              <button
+                onclick="selectCategory('${cat}')"
+                class="px-3.5 py-1.5 rounded-full text-[11px] font-extrabold whitespace-nowrap transition-all ${
+                  active
+                    ? 'bg-[#0A5C46] text-white shadow-xs ring-2 ring-[#8BC34A]/50'
+                    : 'bg-white text-[#084937] border border-slate-200 hover:border-[#8BC34A]'
+                }">
+                ${cat}
+              </button>
+            `;
+          }).join('')}
+        </div>
+
+        <!-- Tarjeta Banner SOBRAO del IES Seleccionado -->
+        <div class="mx-5 mt-2 mb-4 bg-[#E9F5EE] border border-[#8BC34A]/50 rounded-2xl p-3.5 flex items-center justify-between">
+          <div class="pr-2">
+            <div class="flex items-center gap-1.5 mb-1">
+              <span class="bg-[#0A5C46] text-[#8BC34A] text-[10px] font-extrabold px-2 py-0.5 rounded-full">
+                ${state.selectedIesId === 'all' ? '8 IES DE MÁLAGA' : currentIes.zone.toUpperCase()}
+              </span>
+              <span class="text-[11px] font-extrabold text-[#0A5C46]">${availableCount} packs hoy</span>
+            </div>
+            <p class="text-xs font-bold text-[#084937] leading-snug">
+              ${state.selectedIesId === 'all'
+                ? 'Si sobra en el recreo, se salva. Elige tu instituto y rescata tu pack.'
+                : `📍 ${currentIes.canteenLocation}`}
+            </p>
+          </div>
+          <div class="w-10 h-10 rounded-2xl bg-[#0A5C46] text-[#8BC34A] flex items-center justify-center text-xl shrink-0 shadow-xs">
+            🌿
+          </div>
+        </div>
+
+        <!-- Listado de Packs Disponibles -->
+        <section class="px-5">
+          <div class="flex justify-between items-center mb-3">
+            <h2 class="text-sm font-extrabold text-[#084937]">
+              ${state.selectedIesId === 'all' ? 'Excedentes disponibles hoy' : `Packs en ${currentIes.shortName}`}
+            </h2>
+            <span class="text-[11px] text-[#0A5C46] font-bold">Recogida en cantina</span>
+          </div>
+
+          ${filteredPacks.length === 0 ? `
+            <div class="bg-white rounded-3xl p-7 text-center border border-slate-200/80">
+              <div class="text-4xl mb-2">🎒</div>
+              <p class="text-sm font-bold text-[#084937]">No hay packs con estos filtros</p>
+              <p class="text-xs text-slate-500 mt-1">Prueba seleccionando "Todos los IES de Málaga" o limpiando la búsqueda.</p>
+              <button onclick="resetExploreFilters()" class="mt-4 bg-[#0A5C46] text-white text-xs font-extrabold px-4 py-2.5 rounded-xl">
+                Mostrar todos los packs
+              </button>
+            </div>
+          ` : `
+            <div class="flex flex-col gap-4">
+              ${filteredPacks.map(pack => renderPackCard(pack)).join('')}
+            </div>
+          `}
+        </section>
+      `;
+    }
+
+    function renderPackCard(pack) {
+      const ies = getIesById(pack.iesId);
+      const isSoldOut = pack.stock <= 0;
+      const discountPct = Math.round((1 - pack.price / pack.originalPrice) * 100);
+
+      const badgeClass = isSoldOut
+        ? 'bg-slate-700 text-slate-200'
+        : pack.stock <= 2
+          ? 'bg-[#FF6B4A] text-white'
+          : 'bg-[#8BC34A] text-[#084937]';
+
+      const badgeText = isSoldOut
+        ? 'Agotado hoy'
+        : pack.stock === 1
+          ? '¡Último pack!'
+          : `¡Quedan ${pack.stock}!`;
+
+      return `
+        <article
+          onclick="openPackDetail(${pack.id})"
+          class="bg-white rounded-3xl overflow-hidden shadow-xs border border-slate-200/80 transition-transform active:scale-[0.98] cursor-pointer ${isSoldOut ? 'opacity-70' : ''}">
+
+          <!-- Cabecera Ilustrada del Pack -->
+          <div class="h-28 bg-gradient-to-br ${pack.gradient} relative p-3.5 flex flex-col justify-between text-white">
+            <div class="flex justify-between items-start">
+              <div class="flex items-center gap-1.5">
+                <span class="${badgeClass} text-[11px] font-extrabold px-2.5 py-1 rounded-full shadow-xs">
+                  ${badgeText}
+                </span>
+                ${!isSoldOut ? `<span class="bg-[#084937]/90 text-[#8BC34A] text-[10px] font-extrabold px-2 py-1 rounded-full">-${discountPct}%</span>` : ''}
+              </div>
+              <span class="bg-black/35 backdrop-blur-xs text-white text-[10px] font-bold px-2.5 py-1 rounded-full">
+                ${pack.category}
+              </span>
+            </div>
+
+            <div class="absolute right-4 bottom-1.5 text-5xl opacity-95 drop-shadow-md select-none">
+              ${pack.emoji}
+            </div>
+
+            <div class="relative z-10 pr-14">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#8BC34A] block">
+                🏫 ${ies.shortName}
+              </span>
+              <h3 class="text-sm font-extrabold leading-tight truncate">
+                ${pack.canteenName}
+              </h3>
+            </div>
+          </div>
+
+          <!-- Cuerpo de la Tarjeta -->
+          <div class="p-3.5">
+            <h4 class="text-xs font-extrabold text-slate-900 leading-snug">${pack.packTitle}</h4>
+            <p class="text-[11px] text-slate-500 line-clamp-2 mt-1 leading-relaxed">
+              ${pack.description}
+            </p>
+
+            <div class="mt-3 pt-2.5 border-t border-slate-100 flex justify-between items-center">
+              <div class="flex items-center gap-1 text-[11px] font-bold text-slate-600">
+                <span>🕒</span>
+                <span>${pack.pickupWindow.replace('Hoy · ', '')}</span>
+              </div>
+
+              <div class="flex items-baseline gap-1.5">
+                <span class="text-[11px] text-slate-400 line-through font-medium">${formatCurrency(pack.originalPrice)}</span>
+                <span class="text-base font-black text-[#0A5C46]">${formatCurrency(pack.price)}</span>
+              </div>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function selectCategory(cat) {
+      state.selectedCategory = cat;
+      renderCurrentTab();
+    }
+
+    function handleSearch(val) {
+      state.searchQuery = val;
+      renderCurrentTab();
+    }
+
+    function resetExploreFilters() {
+      state.selectedIesId = 'all';
+      state.selectedCategory = 'Todo';
+      state.searchQuery = '';
+      populateIesSelector();
+      renderCurrentTab();
+    }
+
+    // ==========================================
+    // MODAL DE DETALLE DEL PACK & SELECCIÓN CANTIDAD
+    // ==========================================
+    let modalQuantity = 1;
+
+    function openPackDetail(packId) {
+      const pack = state.packs.find(p => p.id === packId);
+      if (!pack) return;
+      const ies = getIesById(pack.iesId);
+      modalQuantity = 1;
+
+      const modal = document.getElementById('detail-modal');
+      const content = document.getElementById('detail-modal-content');
+
+      const renderInner = () => {
+        const isSoldOut = pack.stock <= 0;
+        const total = pack.price * modalQuantity;
+
+        content.innerHTML = `
+          <div class="h-40 bg-gradient-to-br ${pack.gradient} relative p-5 flex flex-col justify-between text-white">
+            <div class="flex justify-between items-center">
+              <span class="bg-[#084937]/80 text-[#8BC34A] backdrop-blur-xs px-3 py-1 rounded-full text-[11px] font-extrabold">
+                🏫 ${ies.shortName}
+              </span>
+              <button onclick="closeDetailModal()" class="w-8 h-8 rounded-full bg-[#F7F9F7] text-[#084937] font-extrabold flex items-center justify-center shadow-md active:scale-90">
+                ✕
+              </button>
+            </div>
+
+            <div class="flex items-end justify-between">
+              <div>
+                <h2 class="text-lg font-extrabold leading-tight">${pack.canteenName}</h2>
+                <p class="text-[11px] text-white/90 font-medium mt-0.5">${ies.address}</p>
+              </div>
+              <div class="text-5xl">${pack.emoji}</div>
+            </div>
+          </div>
+
+          <div class="p-5">
+            <div class="flex justify-between items-start gap-3">
+              <div>
+                <h3 class="text-base font-extrabold text-[#084937]">${pack.packTitle}</h3>
+                <p class="text-xs font-bold text-[#0A5C46] mt-1">🕒 ${pack.pickupWindow}</p>
+              </div>
+              <div class="text-right shrink-0">
+                <p class="text-xs text-slate-400 line-through">${formatCurrency(pack.originalPrice)}</p>
+                <p class="text-2xl font-black text-[#0A5C46]">${formatCurrency(pack.price)}</p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-1.5 mt-3">
+              ${pack.tags.map(t => `<span class="bg-[#8BC34A]/25 text-[#084937] text-[10px] font-extrabold px-2.5 py-1 rounded-full">${t}</span>`).join('')}
+              <span class="bg-[#E9F5EE] text-[#0A5C46] text-[10px] font-bold px-2.5 py-1 rounded-full">🌿 ~${(pack.foodKg * modalQuantity).toFixed(1)} kg salvados</span>
+            </div>
+
+            <!-- Qué suele sobrar del recreo -->
+            <div class="mt-4 bg-white p-3.5 rounded-2xl border border-slate-200/80">
+              <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-[#0A5C46] mb-1">¿Qué incluye este pack SOBRAO?</h4>
+              <p class="text-xs text-slate-700 leading-relaxed font-medium">${pack.description}</p>
+              <p class="text-[11px] text-slate-500 mt-2"><strong class="text-slate-700">Alérgenos habituales:</strong> ${pack.allergens}</p>
+            </div>
+
+            <!-- Ubicación exacta dentro del Instituto -->
+            <div class="mt-3.5 flex items-start gap-2.5 bg-[#E9F5EE] border border-[#8BC34A]/40 p-3 rounded-2xl">
+              <span class="text-base">📍</span>
+              <div>
+                <p class="text-[11px] font-extrabold text-[#084937]">Punto de recogida en el instituto</p>
+                <p class="text-xs text-[#0A5C46] font-semibold">${ies.canteenLocation}</p>
+              </div>
+            </div>
+
+            <!-- Selector de cantidad y botón Salvar Pack -->
+            <div class="mt-5 pt-4 border-t border-slate-200/80 flex items-center gap-3">
+              ${isSoldOut ? `
+                <button disabled class="w-full bg-slate-200 text-slate-500 font-extrabold py-3.5 rounded-2xl text-xs cursor-not-allowed">
+                  Agotado hoy en esta cantina
+                </button>
+              ` : `
+                <div class="flex items-center bg-white rounded-2xl p-1 border border-slate-200">
+                  <button id="btn-qty-minus" class="w-9 h-9 rounded-xl bg-[#F7F9F7] text-[#084937] font-extrabold shadow-2xs active:scale-90">-</button>
+                  <span class="px-3.5 text-sm font-extrabold text-[#084937]">${modalQuantity}</span>
+                  <button id="btn-qty-plus" class="w-9 h-9 rounded-xl bg-[#F7F9F7] text-[#084937] font-extrabold shadow-2xs active:scale-90">+</button>
+                </div>
+
+                <button onclick="openPaymentSheet(${pack.id}, ${modalQuantity})" class="flex-1 bg-[#0A5C46] hover:bg-[#084937] text-white font-extrabold py-3.5 px-4 rounded-2xl text-xs shadow-lg shadow-emerald-950/20 transition-all active:scale-95 flex justify-between items-center">
+                  <span>Salvar Pack</span>
+                  <span class="text-sm text-[#8BC34A]">${formatCurrency(total)}</span>
+                </button>
+              `}
+            </div>
+            ${!isSoldOut ? `<p class="text-center text-[11px] text-slate-500 font-medium mt-2">Disponibles hoy en cantina: ${pack.stock} uds.</p>` : ''}
+          </div>
+        `;
+
+        if (!isSoldOut) {
+          document.getElementById('btn-qty-minus').onclick = () => {
+            if (modalQuantity > 1) {
+              modalQuantity--;
+              renderInner();
+            }
+          };
+          document.getElementById('btn-qty-plus').onclick = () => {
+            if (modalQuantity < pack.stock) {
+              modalQuantity++;
+              renderInner();
+            } else {
+              showToast(`Solo quedan ${pack.stock} unidades en esta cantina`, 'error');
+            }
+          };
+        }
+      };
+
+      renderInner();
+      modal.classList.remove('hidden');
+    }
+
+    function closeDetailModal() {
+      document.getElementById('detail-modal').classList.add('hidden');
+    }
+
+    // ==========================================
+    // MODAL DE PAGO SIMULADO (BIZUM / TARJETA ESTUDIANTE)
+    // ==========================================
+    function openPaymentSheet(packId, qty) {
+      const pack = state.packs.find(p => p.id === packId);
+      if (!pack || pack.stock < qty) return;
+      const ies = getIesById(pack.iesId);
+      const total = pack.price * qty;
+
+      const modal = document.getElementById('payment-modal');
+      const content = document.getElementById('payment-modal-content');
+
+      const renderPayInner = () => {
+        content.innerHTML = `
+          <div class="flex justify-between items-center mb-4">
+            <h3 class="text-base font-extrabold text-[#084937]">Confirmar Reserva SOBRAO</h3>
+            <button onclick="closePaymentSheet()" class="text-slate-400 hover:text-slate-700 font-bold text-xs">Cancelar</button>
+          </div>
+
+          <div class="bg-white border border-slate-200/90 rounded-2xl p-3.5 mb-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <span class="text-3xl">${pack.emoji}</span>
+              <div>
+                <p class="text-xs font-extrabold text-slate-900">${qty}x ${pack.packTitle}</p>
+                <p class="text-[11px] text-[#0A5C46] font-bold">${ies.shortName}</p>
+              </div>
+            </div>
+            <span class="text-sm font-black text-[#0A5C46]">${formatCurrency(total)}</span>
+          </div>
+
+          <!-- Selector Método de Pago (Bizum o Tarjeta Estudiante) -->
+          <p class="text-[11px] font-extrabold uppercase text-slate-500 mb-2">Método de pago rápido</p>
+          <div class="grid grid-cols-2 gap-2 mb-4">
+            <button
+              onclick="selectPayMethod('Bizum Estudiante')"
+              class="p-3 rounded-2xl border-2 text-left transition-all ${state.paymentMethod === 'Bizum Estudiante' ? 'border-[#0A5C46] bg-[#E9F5EE]' : 'border-slate-200 bg-white'}">
+              <span class="text-xs font-extrabold text-[#084937] block">📱 Bizum</span>
+              <span class="text-[10px] text-slate-500">Instantáneo sin comisión</span>
+            </button>
+            <button
+              onclick="selectPayMethod('Tarjeta Estudiante')"
+              class="p-3 rounded-2xl border-2 text-left transition-all ${state.paymentMethod === 'Tarjeta Estudiante' ? 'border-[#0A5C46] bg-[#E9F5EE]' : 'border-slate-200 bg-white'}">
+              <span class="text-xs font-extrabold text-[#084937] block">💳 Tarjeta Joven</span>
+              <span class="text-[10px] text-slate-500">Carné Estudiante •••• 3019</span>
+            </button>
+          </div>
+
+          <div class="flex justify-between text-xs text-slate-500 mb-1">
+            <span>Precio habitual en recreo</span>
+            <span class="line-through">${formatCurrency(pack.originalPrice * qty)}</span>
+          </div>
+          <div class="flex justify-between text-sm font-extrabold text-[#084937] mb-5">
+            <span>Total a pagar (${state.paymentMethod})</span>
+            <span class="text-[#0A5C46]">${formatCurrency(total)}</span>
+          </div>
+
+          <button onclick="confirmReservation(${pack.id}, ${qty})" class="w-full bg-[#0A5C46] hover:bg-[#084937] text-white font-extrabold py-3.5 rounded-2xl text-sm flex items-center justify-center gap-2 shadow-lg active:scale-95 transition-transform">
+            <span>Confirmar y Salvar · ${formatCurrency(total)}</span>
+          </button>
+        `;
+      };
+
+      window.selectPayMethod = (method) => {
+        state.paymentMethod = method;
+        renderPayInner();
+      };
+
+      renderPayInner();
+      modal.classList.remove('hidden');
+    }
+
+    function closePaymentSheet() {
+      document.getElementById('payment-modal').classList.add('hidden');
+    }
+
+    function confirmReservation(packId, qty) {
+      const pack = state.packs.find(p => p.id === packId);
+      if (!pack || pack.stock < qty) return;
+      const ies = getIesById(pack.iesId);
+
+      // Descontar stock en tiempo real
+      pack.stock -= qty;
+
+      // Generar código de entrega SOBRAO
+      const code = 'SBR-' + Math.floor(100 + Math.random() * 899);
+
+      state.orders.unshift({
+        id: code,
+        packId: pack.id,
+        iesId: pack.iesId,
+        iesName: ies.shortName,
+        canteenName: pack.canteenName,
+        packTitle: pack.packTitle,
+        emoji: pack.emoji,
+        quantity: qty,
+        totalPaid: pack.price * qty,
+        originalValue: pack.originalPrice * qty,
+        foodKg: pack.foodKg * qty,
+        co2Kg: +(pack.foodKg * qty * 2.5).toFixed(1),
+        pickupWindow: pack.pickupWindow,
+        canteenLocation: ies.canteenLocation,
+        status: 'active'
+      });
+
+      closePaymentSheet();
+      closeDetailModal();
+      showToast(`¡Pack salvado! Código #${code} listo en Mis Packs.`);
+      switchTab('orders');
+    }
+
+    // ==========================================
+    // PESTAÑA 2: MAPA INTERACTIVO DE MÁLAGA
+    // ==========================================
+    function renderMapView() {
+      const iesStations = IES_LIST.filter(i => i.id !== 'all');
+      const activeIesId = state.selectedIesId !== 'all' ? state.selectedIesId : state.selectedMapIesId;
+      const selectedIes = getIesById(activeIesId);
+
+      // Packs disponibles en el instituto seleccionado en el mapa
+      const iesPacks = state.packs.filter(p => p.iesId === selectedIes.id);
+      const availablePacks = iesPacks.filter(p => p.stock > 0);
+      const cheapestPack = availablePacks.sort((a, b) => a.price - b.price)[0] || iesPacks[0];
+
+      return `
+        <div class="relative w-full h-[calc(100vh-178px)] max-h-[670px] bg-[#DCEAF2] overflow-hidden flex flex-col">
+
+          <!-- Etiqueta Superior del Mapa -->
+          <div class="absolute top-3 left-4 right-4 z-20 bg-white/95 backdrop-blur-xs rounded-2xl px-3.5 py-2 shadow-sm flex justify-between items-center border border-[#8BC34A]/50">
+            <div>
+              <p class="text-[10px] font-extrabold uppercase text-[#0A5C46]">Mapa SOBRAO · IES Málaga</p>
+              <p class="text-[11px] text-slate-600 font-medium">Pulsa un instituto para ver su cantina</p>
+            </div>
+            <span class="bg-[#0A5C46] text-[#8BC34A] text-[11px] font-extrabold px-2.5 py-1 rounded-full">
+              ${iesStations.length} IES
+            </span>
+          </div>
+
+          <!-- Plano Esquemático Ilustrado de Málaga Capital y Bahía -->
+          <div class="relative flex-1 w-full h-full select-none">
+            <svg class="w-full h-full object-cover" viewBox="0 0 400 560" preserveAspectRatio="xMidYMid slice">
+              <!-- Tierra / Tejido Urbano de Málaga -->
+              <rect width="400" height="560" fill="#EFF3F1" />
+
+              <!-- Montes de Málaga / Zonas Verdes Norte -->
+              <path d="M0,0 L400,0 L400,115 Q260,145 160,105 T0,130 Z" fill="#D4E8DC" />
+              <text x="215" y="58" fill="#0A5C46" font-size="9" font-weight="bold" opacity="0.85">MONTES DE MÁLAGA</text>
+
+              <!-- Parque Tecnológico / Campanillas -->
+              <circle cx="55" cy="215" r="45" fill="#DCECE2" />
+              <text x="24" y="175" fill="#64748B" font-size="8" font-weight="bold">CAMPANILLAS / PTA</text>
+
+              <!-- Zona Teatinos / Portada Alta -->
+              <text x="72" y="298" fill="#64748B" font-size="8" font-weight="bold">TEATINOS / PORTADA ALTA</text>
+
+              <!-- Zona Carranque -->
+              <text x="112" y="340" fill="#64748B" font-size="8" font-weight="bold">CARRANQUE</text>
+
+              <!-- Zona Carretera de Cádiz / Av. Europa -->
+              <text x="35" y="392" fill="#0A5C46" font-size="8" font-weight="bold">CTRA. CÁDIZ / AV. EUROPA</text>
+
+              <!-- Zona Martiricos / Centro -->
+              <text x="188" y="168" fill="#64748B" font-size="8" font-weight="bold">MARTIRICOS</text>
+              <text x="232" y="292" fill="#64748B" font-size="8" font-weight="bold">CENTRO / EL EJIDO</text>
+
+              <!-- Zona Málaga Este / El Palo -->
+              <text x="315" y="255" fill="#64748B" font-size="8" font-weight="bold">EL PALO</text>
+
+              <!-- Río Guadalmedina -->
+              <path d="M212,95 Q205,220 218,365" stroke="#BAE0F5" stroke-width="11" fill="none" />
+              <text x="198" y="260" fill="#4B89AC" font-size="7" font-weight="bold" transform="rotate(86 198 260)">RÍO GUADALMEDINA</text>
+
+              <!-- Autovía A-7 / Ronda Oeste -->
+              <path d="M15,240 Q160,175 395,215" stroke="#FFFFFF" stroke-width="9" fill="none" />
+              <path d="M125,180 L155,390" stroke="#FFFFFF" stroke-width="8" fill="none" />
+
+              <!-- Mar Mediterráneo / Bahía de Málaga y Puerto -->
+              <path d="M0,415 Q125,385 215,375 L235,395 L265,385 Q335,345 400,335 L400,560 L0,560 Z" fill="#BCE3FA" />
+              <path d="M210,375 L222,425 L265,418 L260,382" fill="#E2E8F0" />
+              <text x="220" y="405" fill="#475569" font-size="7" font-weight="bold">MUELLE UNO / PUERTO</text>
+              <text x="135" y="475" fill="#2B7299" font-size="11" font-weight="extrabold" letter-spacing="2">BAHÍA DE MÁLAGA</text>
+            </svg>
+
+            <!-- Pines de los 8 IES de Málaga (incluyendo IES Santa Bárbara) -->
+            ${iesStations.map(ies => {
+              const packsHere = state.packs.filter(p => p.iesId === ies.id && p.stock > 0);
+              const minPrice = packsHere.length > 0 ? Math.min(...packsHere.map(p => p.price)) : null;
+              const isSelected = ies.id === selectedIes.id;
+
+              return `
+                <button
+                  onclick="selectMapIes('${ies.id}')"
+                  style="left: ${ies.coords.x}%; top: ${ies.coords.y}%;"
+                  class="absolute -translate-x-1/2 -translate-y-1/2 transition-all duration-200 ${isSelected ? 'z-30 scale-115' : 'z-20 hover:scale-105'}">
+                  <div class="px-2.5 py-1 rounded-2xl shadow-md border-2 flex items-center gap-1 text-[11px] font-extrabold ${
+                    isSelected
+                      ? 'bg-[#0A5C46] text-[#8BC34A] border-white pulse-pin'
+                      : minPrice !== null
+                        ? 'bg-white text-[#084937] border-[#0A5C46]'
+                        : 'bg-slate-200 text-slate-500 border-white'
+                  }">
+                    <span>🏫</span>
+                    <span>${minPrice !== null ? formatCurrency(minPrice) : 'Agotado'}</span>
+                  </div>
+                  <div class="w-2 h-2 rotate-45 mx-auto -mt-1 ${isSelected ? 'bg-[#0A5C46]' : 'bg-white'}"></div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Tarjeta Inferior Resumen del IES Seleccionado -->
+          <div class="absolute bottom-3 left-4 right-4 z-20">
+            <div class="bg-white rounded-3xl p-4 shadow-xl border border-[#8BC34A]/40">
+              <div class="flex justify-between items-start gap-2">
+                <div>
+                  <span class="text-[10px] font-extrabold uppercase text-[#0A5C46]">${selectedIes.zone}</span>
+                  <h3 class="text-sm font-extrabold text-[#084937] leading-tight">${selectedIes.shortName}</h3>
+                  <p class="text-[11px] text-slate-500 truncate mt-0.5">${selectedIes.canteenLocation}</p>
+                </div>
+                <span class="text-[10px] font-extrabold px-2.5 py-1 rounded-full shrink-0 ${
+                  availablePacks.length > 0 ? 'bg-[#8BC34A]/25 text-[#084937]' : 'bg-slate-100 text-slate-500'
+                }">
+                  ${availablePacks.length} packs disp.
+                </span>
+              </div>
+
+              ${cheapestPack ? `
+                <div
+                  onclick="openPackDetail(${cheapestPack.id})"
+                  class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between cursor-pointer group">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="text-2xl">${cheapestPack.emoji}</span>
+                    <div class="min-w-0">
+                      <p class="text-xs font-bold text-slate-800 truncate group-hover:text-[#0A5C46]">${cheapestPack.packTitle}</p>
+                      <p class="text-[10px] text-slate-500">${cheapestPack.pickupWindow}</p>
+                    </div>
+                  </div>
+                  <span class="bg-[#0A5C46] text-[#8BC34A] text-xs font-extrabold px-3 py-1.5 rounded-xl shrink-0 ml-2">
+                    Ver · ${formatCurrency(cheapestPack.price)}
+                  </span>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectMapIes(iesId) {
+      state.selectedMapIesId = iesId;
+      if (state.selectedIesId !== 'all') {
+        state.selectedIesId = iesId;
+        populateIesSelector();
+      }
+      renderCurrentTab();
+    }
+
+    // ==========================================
+    // PESTAÑA 3: MIS PACKS (PEDIDOS E IMPACTO)
+    // ==========================================
+    function renderOrdersView() {
+      const activeOrders = state.orders.filter(o => o.status === 'active');
+      const collectedOrders = state.orders.filter(o => o.status === 'collected');
+
+      return `
+        <div class="p-5">
+          <!-- Tarjeta de Impacto Escolar SOBRAO en Málaga -->
+          <div class="bg-gradient-to-br from-[#084937] to-[#0A5C46] text-white rounded-3xl p-4 shadow-md mb-5 border border-[#8BC34A]/30">
+            <div class="flex justify-between items-center mb-3">
+              <div>
+                <span class="text-[10px] uppercase tracking-wider text-[#8BC34A] font-extrabold">Si sobra, se salva</span>
+                <h2 class="text-base font-extrabold">Tu Impacto SOBRAO</h2>
+              </div>
+              <div class="w-9 h-9 rounded-2xl bg-[#8BC34A]/20 flex items-center justify-center text-xl">🌿</div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 bg-black/25 p-3 rounded-2xl text-center">
+              <div>
+                <p class="text-base font-black text-white">${state.userStats.packsRescued}</p>
+                <p class="text-[10px] text-[#E9F5EE] font-medium">Packs salvados</p>
+              </div>
+              <div class="border-x border-white/15">
+                <p class="text-base font-black text-[#8BC34A]">${state.userStats.co2SavedKg.toFixed(1)} kg</p>
+                <p class="text-[10px] text-[#E9F5EE] font-medium">CO₂ evitado</p>
+              </div>
+              <div>
+                <p class="text-base font-black text-[#8BC34A]">${formatCurrency(state.userStats.moneySaved)}</p>
+                <p class="text-[10px] text-[#E9F5EE] font-medium">Ahorrado</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Packs Pendientes de Recoger -->
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#084937] mb-3">
+            Pendientes en cantina (${activeOrders.length})
+          </h3>
+
+          ${activeOrders.length === 0 ? `
+            <div class="bg-white rounded-3xl p-6 text-center border border-slate-200/80 mb-6">
+              <div class="text-4xl mb-2">🥪</div>
+              <p class="text-sm font-bold text-[#084937]">No tienes packs pendientes</p>
+              <p class="text-xs text-slate-500 mt-1">Reserva un pack del recreo o del menú de mediodía en tu instituto.</p>
+              <button onclick="switchTab('explore')" class="mt-4 bg-[#0A5C46] text-white text-xs font-extrabold px-5 py-2.5 rounded-xl">
+                Explorar packs disponibles
+              </button>
+            </div>
+          ` : `
+            <div class="flex flex-col gap-4 mb-6">
+              ${activeOrders.map(order => `
+                <div class="bg-white rounded-3xl p-4 shadow-sm border-2 border-[#0A5C46]/30">
+                  <div class="flex justify-between items-start mb-3">
+                    <div class="flex items-center gap-3">
+                      <div class="w-12 h-12 rounded-2xl bg-[#E9F5EE] flex items-center justify-center text-2xl shrink-0">
+                        ${order.emoji}
+                      </div>
+                      <div>
+                        <span class="bg-[#8BC34A] text-[#084937] text-[10px] font-extrabold px-2 py-0.5 rounded-full">
+                          RECOGER EN MOSTRADOR
+                        </span>
+                        <h4 class="text-sm font-extrabold text-[#084937] mt-1">${order.iesName}</h4>
+                        <p class="text-xs text-slate-600 font-medium">${order.quantity}x ${order.packTitle}</p>
+                      </div>
+                    </div>
+                    <span class="text-xs font-extrabold text-[#0A5C46] bg-[#E9F5EE] px-2.5 py-1 rounded-xl shrink-0">
+                      #${order.id}
+                    </span>
+                  </div>
+
+                  <div class="bg-[#F7F9F7] rounded-2xl p-3 mb-4 text-xs flex flex-col gap-1.5 border border-slate-200/60">
+                    <div class="flex justify-between">
+                      <span class="text-slate-500">Horario:</span>
+                      <span class="font-extrabold text-[#084937]">${order.pickupWindow}</span>
+                    </div>
+                    <div class="flex justify-between">
+                      <span class="text-slate-500">Punto entrega:</span>
+                      <span class="font-semibold text-slate-700 truncate max-w-[180px]">${order.canteenLocation}</span>
+                    </div>
+                    <div class="flex justify-between">
+                      <span class="text-slate-500">Pagado:</span>
+                      <span class="font-extrabold text-[#0A5C46]">${formatCurrency(order.totalPaid)}</span>
+                    </div>
+                  </div>
+
+                  <!-- SLIDER INTERACTIVO: DESLIZA EN EL MOSTRADOR -->
+                  <p class="text-[11px] text-center text-slate-500 font-semibold mb-2">
+                    Muestra esta pantalla al encargado de la cafetería:
+                  </p>
+                  <div class="swipe-track" data-order-id="${order.id}">
+                    <div class="swipe-fill"></div>
+                    <div class="swipe-thumb">
+                      <svg class="w-5 h-5 text-[#0A5C46]" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 5l7 7-7 7"/>
+                      </svg>
+                    </div>
+                    <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                      <span class="text-xs font-extrabold text-[#084937] pl-6">Desliza en el mostrador →</span>
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+
+          <!-- Historial de Packs Recogidos -->
+          ${collectedOrders.length > 0 ? `
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-3">
+              Salvados anteriormente (${collectedOrders.length})
+            </h3>
+            <div class="flex flex-col gap-2.5">
+              ${collectedOrders.map(order => `
+                <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 flex items-center justify-between">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <span class="text-2xl">${order.emoji}</span>
+                    <div class="min-w-0">
+                      <h4 class="text-xs font-extrabold text-[#084937] truncate">${order.iesName}</h4>
+                      <p class="text-[11px] text-slate-500 truncate">${order.quantity}x ${order.packTitle}</p>
+                      <span class="inline-block mt-1 text-[10px] font-extrabold text-[#0A5C46] bg-[#E9F5EE] px-2 py-0.5 rounded-md">
+                        ✓ Salvado · Código #${order.id}
+                      </span>
+                    </div>
+                  </div>
+                  <div class="text-right shrink-0 ml-2">
+                    <p class="text-xs font-extrabold text-[#084937]">${formatCurrency(order.totalPaid)}</p>
+                    <p class="text-[10px] text-[#0A5C46] font-semibold">-${order.co2Kg} kg CO₂</p>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function initSwipeSliders() {
+      const tracks = document.querySelectorAll('.swipe-track');
+      tracks.forEach(track => {
+        const thumb = track.querySelector('.swipe-thumb');
+        const fill = track.querySelector('.swipe-fill');
+        const orderId = track.getAttribute('data-order-id');
+        let isDragging = false;
+        let startX = 0;
+
+        const maxSlide = track.clientWidth - thumb.clientWidth - 6;
+
+        const onStart = (clientX) => {
+          isDragging = true;
+          startX = clientX - thumb.offsetLeft;
+        };
+
+        const onMove = (clientX) => {
+          if (!isDragging) return;
+          let newLeft = clientX - startX;
+          if (newLeft < 3) newLeft = 3;
+          if (newLeft > maxSlide) newLeft = maxSlide;
+
+          thumb.style.left = newLeft + 'px';
+          fill.style.width = (newLeft + thumb.clientWidth) + 'px';
+
+          if (newLeft >= maxSlide * 0.86) {
+            isDragging = false;
+            validatePickup(orderId);
+          }
+        };
+
+        const onEnd = () => {
+          if (!isDragging) return;
+          isDragging = false;
+          thumb.style.transition = 'left 0.25s ease';
+          fill.style.transition = 'width 0.25s ease';
+          thumb.style.left = '3px';
+          fill.style.width = '54px';
+          setTimeout(() => {
+            thumb.style.transition = '';
+            fill.style.transition = '';
+          }, 250);
+        };
+
+        thumb.addEventListener('mousedown', e => onStart(e.clientX));
+        window.addEventListener('mousemove', e => onMove(e.clientX));
+        window.addEventListener('mouseup', onEnd);
+
+        thumb.addEventListener('touchstart', e => onStart(e.touches[0].clientX), { passive: true });
+        track.addEventListener('touchmove', e => onMove(e.touches[0].clientX), { passive: true });
+        track.addEventListener('touchend', onEnd);
+      });
+    }
+
+    function validatePickup(orderId) {
+      const order = state.orders.find(o => o.id === orderId);
+      if (!order || order.status === 'collected') return;
+
+      order.status = 'collected';
+      state.userStats.packsRescued += order.quantity;
+      state.userStats.foodSavedKg += order.foodKg;
+      state.userStats.co2SavedKg += order.co2Kg;
+      state.userStats.moneySaved += (order.originalValue - order.totalPaid);
+
+      showToast(`¡Pack salvado! Código #${order.id} validado en cantina.`);
+      renderCurrentTab();
+    }
+
+    // ==========================================
+    // PESTAÑA 4: CANTINA (PANEL GESTIÓN CAFETERÍA IES)
+    // ==========================================
+    function renderCantinaAdminView() {
+      const iesOptions = IES_LIST.filter(i => i.id !== 'all');
+      const defaultFormIes = state.selectedIesId !== 'all' ? state.selectedIesId : 'santabarbara';
+
+      // Filtrar packs según el desplegable superior si hay un centro elegido
+      const visiblePacks = state.selectedIesId === 'all'
+        ? state.packs
+        : state.packs.filter(p => p.iesId === state.selectedIesId);
+
+      const totalStock = visiblePacks.reduce((sum, p) => sum + p.stock, 0);
+
+      return `
+        <div class="p-5">
+          <!-- Cabecera Modo Encargado de Cafetería SOBRAO -->
+          <div class="bg-[#084937] text-white rounded-3xl p-4 mb-5 shadow-md border border-[#8BC34A]/30">
+            <div class="flex justify-between items-start">
+              <div>
+                <span class="bg-[#8BC34A] text-[#084937] text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase">
+                  Panel Cantina SOBRAO
+                </span>
+                <h2 class="text-base font-extrabold mt-1">Gestión de Excedentes</h2>
+              </div>
+              <div class="text-right">
+                <span class="text-[10px] text-[#E9F5EE] block">Sobras publicadas</span>
+                <span class="text-base font-black text-[#8BC34A]">${totalStock} packs</span>
+              </div>
+            </div>
+            <p class="text-[11px] text-[#E9F5EE]/90 mt-1.5 leading-relaxed">
+              Publica en segundos lo que ha sobrado tras el recreo o ajusta el stock disponible en tiempo real para los alumnos.
+            </p>
+          </div>
+
+          <!-- Formulario Rápido: Publicar Nuevo Pack Excedente de Hoy -->
+          <div class="bg-white rounded-3xl p-4 shadow-xs border border-slate-200/90 mb-5">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#0A5C46] mb-3">
+              ➕ Publicar Excedente en SOBRAO
+            </h3>
+            <form onsubmit="handlePublishNewPack(event)" class="flex flex-col gap-2.5">
+              <div>
+                <label class="text-[10px] font-bold text-slate-500 block mb-1">Centro Educativo (IES)</label>
+                <select id="admin-ies-select" class="w-full bg-[#F7F9F7] border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-bold text-[#084937] focus:outline-none focus:border-[#0A5C46]">
+                  ${iesOptions.map(ies => `
+                    <option value="${ies.id}" ${ies.id === defaultFormIes ? 'selected' : ''}>${ies.shortName}</option>
+                  `).join('')}
+                </select>
+              </div>
+
+              <div>
+                <label class="text-[10px] font-bold text-slate-500 block mb-1">Tipo de Pack de Cafetería</label>
+                <select id="admin-pack-type" class="w-full bg-[#F7F9F7] border border-slate-200 rounded-xl px-3 py-2.5 text-xs font-bold text-[#084937] focus:outline-none focus:border-[#0A5C46]">
+                  <option value="bocatas">🥖 Pack Pitufos y Bocatas (Tortilla / Lomo / Mixto)</option>
+                  <option value="dulce">🍩 Pack Bollería Recreo (Palmeras, Napolitanas y Zumo)</option>
+                  <option value="menu">🍝 Pack Menú Mediodía / Bachillerato (Tupper + Pan)</option>
+                  <option value="bebidas">🧃 Pack Bebidas y Snacks (Batidos, Zumos y Picos)</option>
+                </select>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="text-[10px] font-bold text-slate-500 block mb-1">Precio reducido (€)</label>
+                  <input id="admin-pack-price" type="number" step="0.10" min="1.00" max="10.00" value="2.50" required class="w-full bg-[#F7F9F7] border border-slate-200 rounded-xl px-3 py-2 text-xs font-extrabold text-[#084937] focus:outline-none focus:border-[#0A5C46]" />
+                </div>
+                <div>
+                  <label class="text-[10px] font-bold text-slate-500 block mb-1">Unidades que sobran</label>
+                  <input id="admin-pack-qty" type="number" min="1" max="15" value="3" required class="w-full bg-[#F7F9F7] border border-slate-200 rounded-xl px-3 py-2 text-xs font-extrabold text-[#084937] focus:outline-none focus:border-[#0A5C46]" />
+                </div>
+              </div>
+
+              <button type="submit" class="mt-1 w-full bg-[#0A5C46] hover:bg-[#084937] text-white font-extrabold py-3 rounded-xl text-xs shadow-sm transition-colors active:scale-98 flex items-center justify-center gap-2">
+                <span>Publicar en SOBRAO</span>
+                <span class="text-[#8BC34A]">→</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- Control de Stock Actual en Cantinas -->
+          <div class="flex justify-between items-center mb-3">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+              Control de stock tras recreo
+            </h3>
+            <span class="text-[10px] font-bold text-[#0A5C46]">Pulsa + / -</span>
+          </div>
+
+          <div class="flex flex-col gap-2.5">
+            ${visiblePacks.map(pack => {
+              const ies = getIesById(pack.iesId);
+              return `
+                <div class="bg-white rounded-2xl p-3 border border-slate-200/80 flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br ${pack.gradient} flex items-center justify-center text-xl shrink-0">
+                      ${pack.emoji}
+                    </div>
+                    <div class="min-w-0">
+                      <span class="text-[10px] font-extrabold text-[#0A5C46] block truncate">${ies.shortName}</span>
+                      <h4 class="text-xs font-bold text-slate-900 truncate">${pack.packTitle}</h4>
+                      <span class="text-[10px] text-slate-500 font-semibold">${formatCurrency(pack.price)}</span>
+                    </div>
+                  </div>
+
+                  <div class="flex items-center gap-1.5 shrink-0 bg-[#F7F9F7] p-1 rounded-xl border border-slate-200">
+                    <button onclick="adjustCantinaStock(${pack.id}, -1)" class="w-7 h-7 rounded-lg bg-white text-[#084937] font-extrabold text-sm shadow-2xs active:scale-90">-</button>
+                    <span class="w-6 text-center text-xs font-extrabold ${pack.stock > 0 ? 'text-[#0A5C46]' : 'text-[#FF6B4A]'}">${pack.stock}</span>
+                    <button onclick="adjustCantinaStock(${pack.id}, 1)" class="w-7 h-7 rounded-lg bg-white text-[#084937] font-extrabold text-sm shadow-2xs active:scale-90">+</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function adjustCantinaStock(packId, delta) {
+      const pack = state.packs.find(p => p.id === packId);
+      if (!pack) return;
+      pack.stock = Math.max(0, pack.stock + delta);
+      const ies = getIesById(pack.iesId);
+      showToast(`${ies.shortName}: ${pack.stock} uds. disponibles`);
+      renderCurrentTab();
+    }
+
+    function handlePublishNewPack(e) {
+      e.preventDefault();
+      const iesId = document.getElementById('admin-ies-select').value;
+      const typeKey = document.getElementById('admin-pack-type').value;
+      const price = parseFloat(document.getElementById('admin-pack-price').value) || 2.50;
+      const qty = parseInt(document.getElementById('admin-pack-qty').value, 10) || 2;
+
+      const ies = getIesById(iesId);
+
+      const templates = {
+        bocatas: {
+          title: 'Pack Pitufos y Bocatas del Recreo',
+          cat: 'Pitufos y Bocatas',
+          emoji: '🥖',
+          gradient: 'from-[#0A5C46] via-[#137356] to-[#558B2F]',
+          window: 'Hoy · 11:45 - 12:15 (Tras Recreo)',
+          desc: 'Bocadillos de tortilla de patatas, lomo con queso o pitufo mixto recién preparados en la cantina del instituto.',
+          allergens: 'Gluten, huevo, lácteos.'
+        },
+        dulce: {
+          title: 'Pack Bollería Recreo (Palmeras y Zumos)',
+          cat: 'Bollería Recreo',
+          emoji: '🍩',
+          gradient: 'from-[#1B5E20] via-[#388E3C] to-[#689F38]',
+          window: 'Hoy · 11:45 - 12:15 (Tras Recreo)',
+          desc: 'Palmeras de chocolate, napolitanas recién horneadas y zumos individuales sobrantes del recreo.',
+          allergens: 'Gluten, leche, huevo, soja.'
+        },
+        menu: {
+          title: 'Pack Menú Mediodía / Bachillerato',
+          cat: 'Menú Mediodía',
+          emoji: '🍝',
+          gradient: 'from-[#084937] via-[#0E6B50] to-[#2E7D32]',
+          window: 'Hoy · 14:30 - 15:15 (Salida Clases)',
+          desc: 'Tupper con plato caliente del menú escolar (pasta, arroz o filete con patatas) + pan y pieza de fruta.',
+          allergens: 'Gluten, huevo, lácteos.'
+        },
+        bebidas: {
+          title: 'Pack Bebidas y Snacks del Recreo',
+          cat: 'Bebidas y Snacks',
+          emoji: '🧃',
+          gradient: 'from-[#084937] via-[#1B5E20] to-[#558B2F]',
+          window: 'Hoy · 14:30 - 15:00 (Salida Clases)',
+          desc: 'Batidos de chocolate/fresa, zumos individuales, picos de pan y fruta fresca del día.',
+          allergens: 'Gluten, lácteos.'
+        }
+      };
+
+      const tpl = templates[typeKey] || templates.bocatas;
+
+      const newPack = {
+        id: Date.now(),
+        iesId: iesId,
+        canteenName: `Cantina ${ies.shortName}`,
+        packTitle: tpl.title,
+        category: tpl.cat,
+        pickupWindow: tpl.window,
+        originalPrice: +(price * 2.5).toFixed(2),
+        price: price,
+        stock: qty,
+        foodKg: 0.85,
+        gradient: tpl.gradient,
+        emoji: tpl.emoji,
+        description: tpl.desc,
+        tags: ['Recién publicado', 'Si sobra, se salva'],
+        allergens: tpl.allergens
+      };
+
+      state.packs.unshift(newPack);
+      showToast(`¡Publicados ${qty} packs en ${ies.shortName}!`);
+      switchTab('explore');
+    }
+
+    // ==========================================
+    // INICIALIZACIÓN DE LA APP
+    // ==========================================
+    function updateClock() {
+      const now = new Date();
+      const hrs = String(now.getHours()).padStart(2, '0');
+      const mins = String(now.getMinutes()).padStart(2, '0');
+      document.getElementById('clock-display').textContent = `${hrs}:${mins}`;
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      updateClock();
+      setInterval(updateClock, 30000);
+      populateIesSelector();
+      renderCurrentTab();
+    });
+  </script>
+</body>
+</html>
